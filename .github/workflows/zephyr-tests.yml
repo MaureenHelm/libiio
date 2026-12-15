@@ -59,11 +59,13 @@ jobs:
       - name: Run Twister
         working-directory: libiio/zephyr
         shell: bash
+        env:
+          ZEPHYR_BASE: ${{ github.workspace }}/zephyr
         run: |
           if [ "${{ runner.os }}" = "Windows" ]; then
             EXTRA_TWISTER_FLAGS="--short-build-path -O/tmp/twister-out"
           fi
-          west twister -T tests -v --force-color --inline-logs --integration \
+          "$ZEPHYR_BASE/scripts/twister" -T tests -v --force-color --inline-logs --integration \
             --exclude-tag usb-hostreq $EXTRA_TWISTER_FLAGS
 
   regression-tests:
@@ -202,7 +204,9 @@ jobs:
 
       - name: Run USB regression tests against Zephyr IIOD backend
         working-directory: libiio/zephyr
+        env:
+          ZEPHYR_BASE: ${{ github.workspace }}/zephyr
         run: |
-          west twister -p native_sim -v --force-color --inline-logs \
+          "$ZEPHYR_BASE/scripts/twister" -p native_sim -v --force-color --inline-logs \
             -T tests --test libiio.iiod.transport.usb
 
